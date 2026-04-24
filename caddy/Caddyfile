@@ -1,0 +1,49 @@
+localhost:80 {
+    redir https://{host}:8443{uri} permanent
+}
+
+localhost:443 {
+    tls internal
+    log
+
+    # API → backend
+    handle /api/* {
+        reverse_proxy backend:3000
+    }
+
+    # Next.js assets (_next, public, etc.) → frontend SSR
+    handle /_next/* {
+        reverse_proxy frontend:3000
+    }
+
+    handle /public/* {
+        reverse_proxy frontend:3000
+    }
+
+    # Admin pages → frontend SSR
+    handle /admin/* {
+        reverse_proxy frontend:3000
+    }
+
+    # Swagger → frontend SSR
+    handle /swagger* {
+        reverse_proxy frontend:3000
+    }
+    
+  # Kibana → Elastic Stack UI
+    handle /kibana* {
+        reverse_proxy kibana:5601
+    }
+    
+    # Catch-all for all other Next.js pages → frontend SSR
+    handle {
+        reverse_proxy frontend:3000
+    }
+
+    # Static fallback only for root /
+    handle / {
+        root * /srv
+        file_server
+        try_files {path} /index.html
+    }
+}
