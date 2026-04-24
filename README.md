@@ -320,3 +320,29 @@ This makes the system:
 * scalable
 * easy to maintain
 
+---
+
+### 📊 ELK Log Management
+
+**ELK stack** (Elasticsearch, Logstash, Kibana) for centralized logging:
+
+* **Elasticsearch** — stores and indexes logs
+* **Logstash** — collects and processes logs
+* **Kibana** — dashboards and visualization
+
+Log retention and archiving policies are configured to manage storage and clean up old data automatically.
+
+Access to all components is secured.
+
+### 🚀 Startup Flow
+
+To avoid race conditions and deadlocks during startup, we use a dedicated **init container**.
+
+It:
+
+* waits for ELK services to be ready
+* sets up connections
+* uploads templates, lifecycle policies, and dashboards
+
+This ensures everything is fully initialized before the system starts handling logs.
+
